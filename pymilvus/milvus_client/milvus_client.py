@@ -357,7 +357,7 @@ class MilvusClient:
     def search(
         self,
         collection_name: str,
-        data: Union[List[list], list],
+        data: Optional[Union[List[list], list]] = None,
         filter: str = "",
         limit: int = 10,
         output_fields: Optional[List[str]] = None,
@@ -366,6 +366,7 @@ class MilvusClient:
         partition_names: Optional[List[str]] = None,
         anns_field: Optional[str] = None,
         ranker: Optional[Union[Function, FunctionScore]] = None,
+        ids: Optional[Union[List[int], List[str], str, int]] = None,
         **kwargs,
     ) -> List[List[dict]]:
         """Search for a query vector/vectors.
@@ -374,7 +375,7 @@ class MilvusClient:
         at init or data needs to have been inserted.
 
         Args:
-            data (Union[List[list], list, List[EmbeddingList]]): The vector/vectors/embedding
+            data (Optional[Union[List[list], list]]): The vector/vectors/embedding
                 list to search.
             limit (int, optional): How many results to return per search. Defaults to 10.
             filter(str, optional): A filter to use for the search. Defaults to None.
@@ -384,7 +385,8 @@ class MilvusClient:
             ranker (Function, optional): The ranker to use for the search.
             timeout (float, optional): Timeout to use, overides the client level assigned at init.
                 Defaults to None.
-
+            ids (Optional[Union[List[int], List[str], str, int]]): The ids to use for the search.
+                Defaults to None.
         Raises:
             ValueError: The collection being searched doesnt exist. Need to insert data first.
 
@@ -399,10 +401,11 @@ class MilvusClient:
 
         conn = self._get_connection()
         return conn.search(
-            collection_name,
-            data,
-            anns_field or "",
-            search_params or {},
+            collection_name=collection_name,
+            data=data,
+            ids=ids,
+            anns_field=anns_field or "",
+            param=search_params or {},
             expression=filter,
             limit=limit,
             output_fields=output_fields,
